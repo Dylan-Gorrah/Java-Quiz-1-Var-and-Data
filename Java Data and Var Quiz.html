@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="theme-color" content="#ffffff" id="themeColor"/>
+  <title>Variables &amp; Data Types — Java</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── LIGHT MODE ── */
+    :root {
+      --bg: #f5f5f7;
+      --hero-bg: #ffffff;
+      --card: #ffffff;
+      --border: #d2d2d7;
+      --border-light: #e8e8ed;
+      --text-1: #1d1d1f;
+      --text-2: #515154;
+      --text-3: #86868b;
+      --text-4: #c7c7cc;
+      --accent: #0071e3;
+      --accent-soft: #f0f6ff;
+      --accent-border: #c9deff;
+      --green: #1c7c44;
+      --green-bg: #f0faf4;
+      --green-border: #a8dfc0;
+      --green-text: #1a6b3a;
+      --green-code-bg: rgba(255,255,255,0.75);
+      --code-bg: #f0f0f0;
+      --option-bg: #f5f5f7;
+      --progress-bg: #e8e8ed;
+      --shadow: 0 1px 0 rgba(0,0,0,0.04), 0 2px 12px rgba(0,0,0,0.06);
+      --shadow-open: 0 2px 20px rgba(0,0,0,0.09);
+      --r: 16px;
+      --r-sm: 10px;
+    }
+
+    /* ── DARK MODE ── */
+    html.dark {
+      --bg: #0d1117;
+      --hero-bg: #111827;
+      --card: #161d2e;
+      --border: #2a3450;
+      --border-light: #1e2a42;
+      --text-1: #f0f2f8;
+      --text-2: #9ba8c4;
+      --text-3: #5a6a8a;
+      --text-4: #3a4a6a;
+      --accent: #e8307a;
+      --accent-soft: #1e1028;
+      --accent-border: #6b1a3a;
+      --green: #e8307a;
+      --green-bg: #1a0d1a;
+      --green-border: #6b1a3a;
+      --green-text: #f0a0c0;
+      --green-code-bg: rgba(30,10,30,0.6);
+      --code-bg: #0d1424;
+      --option-bg: #0d1424;
+      --progress-bg: #1e2a42;
+      --shadow: 0 1px 0 rgba(0,0,0,0.3), 0 2px 12px rgba(0,0,0,0.4);
+      --shadow-open: 0 2px 24px rgba(232,48,122,0.15);
+    }
+
+    html { -webkit-text-size-adjust: 100%; transition: background 0.3s; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      position: sticky; top: 0; z-index: 200;
+      height: 3px; background: var(--progress-bg);
+      transition: background 0.3s;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent);
+      width: 0%; transition: width 0.3s ease, background 0.3s;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ── DARK MODE TOGGLE ── */
+    .mode-btn {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 16px;
+      z-index: 300;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.2s, transform 0.15s;
+    }
+    .mode-btn:active { transform: scale(0.9); }
+    html.dark .mode-btn {
+      background: #1e1030;
+      border-color: #6b1a3a;
+      box-shadow: 0 0 16px rgba(232,48,122,0.25);
+    }
+
+    .icon-sun, .icon-moon { position: absolute; transition: opacity 0.25s, transform 0.25s; }
+    .icon-sun  { opacity: 1; transform: rotate(0deg) scale(1); }
+    .icon-moon { opacity: 0; transform: rotate(-30deg) scale(0.7); }
+    html.dark .icon-sun  { opacity: 0; transform: rotate(30deg) scale(0.7); }
+    html.dark .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--hero-bg);
+      border-bottom: 1px solid var(--border-light);
+      padding: 52px 20px 44px;
+      text-align: center;
+      padding-top: calc(52px + env(safe-area-inset-top));
+      transition: background 0.3s, border-color 0.3s;
+      position: relative;
+    }
+
+    html.dark .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, #e8307a44, transparent);
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      padding: 5px 13px; border-radius: 100px; margin-bottom: 22px;
+      transition: color 0.3s, background 0.3s, border-color 0.3s;
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.8; transition: background 0.3s; }
+
+    .hero h1 {
+      font-size: clamp(28px, 7vw, 46px);
+      font-weight: 700; letter-spacing: -0.025em;
+      color: var(--text-1); line-height: 1.15; margin-bottom: 10px;
+      transition: color 0.3s;
+    }
+    .hero h1 span { color: var(--accent); transition: color 0.3s; }
+
+    .hero-sub { font-size: 15px; color: var(--text-2); font-weight: 400; margin-bottom: 6px; transition: color 0.3s; }
+    .byline { font-size: 12px; color: var(--text-4); font-weight: 400; margin-bottom: 32px; letter-spacing: 0.01em; transition: color 0.3s; }
+
+    .hero-stats {
+      display: inline-flex;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .stat { padding: 12px 20px; text-align: center; border-right: 1px solid var(--border); transition: border-color 0.3s; }
+    .stat:last-child { border-right: none; }
+    .stat-n { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-1); display: block; transition: color 0.3s; }
+    .stat-l { font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); display: block; margin-top: 1px; transition: color 0.3s; }
+
+    html.dark .stat-n { color: var(--accent); }
+
+    /* ── MAIN ── */
+    .main { max-width: 680px; margin: 0 auto; padding: 28px 14px 60px; }
+
+    .controls { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+    .btn-reveal {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 500;
+      color: var(--accent); background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 8px 18px; border-radius: 100px;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s, color 0.3s, border-color 0.3s;
+      touch-action: manipulation;
+    }
+    .btn-reveal:active { opacity: 0.75; }
+
+    /* ── QUESTION CARD ── */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow 0.2s, background 0.3s, border-color 0.3s;
+      animation: rise 0.4s ease both;
+    }
+    .q-card.open { box-shadow: var(--shadow-open); }
+    html.dark .q-card.open { border-color: #3a1a3a; }
+
+    .q-header {
+      padding: 18px 18px 14px;
+      cursor: pointer;
+      display: flex; align-items: flex-start; gap: 12px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none; -webkit-user-select: none;
+      min-height: 56px;
+    }
+
+    .q-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 500;
+      color: var(--text-3); background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px 7px; border-radius: 6px;
+      flex-shrink: 0; margin-top: 3px; letter-spacing: 0.03em;
+      transition: color 0.3s, background 0.3s, border-color 0.3s;
+    }
+
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text-1); line-height: 1.5; flex: 1; transition: color 0.3s; }
+
+    .q-code-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px; background: var(--code-bg);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      padding: 8px 12px; margin-top: 8px;
+      color: var(--text-1); display: block; line-height: 1.5; word-break: break-all;
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+    }
+    html.dark .q-code-inline { color: #c9a0e0; }
+
+    .chevron {
+      width: 20px; height: 20px; flex-shrink: 0;
+      color: var(--text-3); margin-top: 3px;
+      transition: transform 0.25s cubic-bezier(.4,0,.2,1), color 0.3s;
+    }
+    .q-card.open .chevron { transform: rotate(180deg); color: var(--accent); }
+
+    /* ── OPTIONS ── */
+    .options { padding: 0 18px 4px; display: flex; flex-direction: column; gap: 6px; }
+    .option {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border-radius: var(--r-sm);
+      border: 1px solid transparent; background: var(--option-bg);
+      font-size: 14px; color: var(--text-2);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      line-height: 1.45;
+    }
+    .opt-l {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 500;
+      color: var(--text-3); background: var(--card);
+      border: 1px solid var(--border);
+      width: 22px; height: 22px; min-width: 22px;
+      border-radius: 7px; display: flex;
+      align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    /* correct */
+    .q-card.open .option.correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .q-card.open .option.correct .opt-l {
+      background: var(--green); color: #fff; border-color: var(--green);
+    }
+    html.dark .q-card.open .option.correct { color: var(--green-text); }
+
+    /* ── REVEAL ── */
+    .reveal { max-height: 0; overflow: hidden; transition: max-height 0.38s cubic-bezier(.4,0,.2,1); }
+    .q-card.open .reveal { max-height: 600px; }
+
+    .reveal-inner {
+      margin: 10px 18px 18px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: var(--r-sm);
+      padding: 14px 15px;
+      display: flex; gap: 11px; align-items: flex-start;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .ans-badge {
+      background: var(--green); color: #fff;
+      font-size: 9.5px; font-weight: 700;
+      letter-spacing: 0.09em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 5px;
+      flex-shrink: 0; margin-top: 2px;
+      transition: background 0.3s;
+    }
+
+    .ans-body { flex: 1; }
+    .ans-title { font-size: 13.5px; font-weight: 600; color: var(--green); margin-bottom: 5px; line-height: 1.4; transition: color 0.3s; }
+    .ans-exp { font-size: 13.5px; color: var(--green-text); line-height: 1.65; font-weight: 400; transition: color 0.3s; }
+
+    .ans-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px; background: var(--green-code-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 7px; padding: 8px 11px;
+      margin-top: 9px; color: var(--green-text);
+      display: block; line-height: 1.5; word-break: break-all;
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    /* ── FOOTER ── */
+    .footer { text-align: center; padding: 36px 20px 20px; }
+    .footer p { font-size: 12px; color: var(--text-4); transition: color 0.3s; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .q-card:nth-child(1)  { animation-delay:0.03s }
+    .q-card:nth-child(2)  { animation-delay:0.06s }
+    .q-card:nth-child(3)  { animation-delay:0.09s }
+    .q-card:nth-child(4)  { animation-delay:0.12s }
+    .q-card:nth-child(5)  { animation-delay:0.15s }
+    .q-card:nth-child(6)  { animation-delay:0.18s }
+    .q-card:nth-child(7)  { animation-delay:0.21s }
+    .q-card:nth-child(8)  { animation-delay:0.24s }
+    .q-card:nth-child(9)  { animation-delay:0.27s }
+    .q-card:nth-child(10) { animation-delay:0.30s }
+
+    @media (min-width: 480px) {
+      .main { padding: 32px 20px 72px; }
+      .q-header { padding: 20px 22px 16px; }
+      .options { padding: 0 22px 6px; }
+      .reveal-inner { margin: 10px 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Dark mode toggle -->
+<button class="mode-btn" onclick="toggleDark()" aria-label="Toggle dark mode">
+  <!-- Sun icon -->
+  <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+    <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+  </svg>
+  <!-- Moon icon -->
+  <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e8307a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+</button>
+
+<div class="progress-wrap"><div class="progress-fill" id="bar"></div></div>
+
+<header class="hero">
+  <div class="pill"><span class="pill-dot"></span>Study Guide</div>
+  <h1>Variables &amp; <span>Data Types</span></h1>
+  <p class="hero-sub">Tap a question to reveal the answer.</p>
+  <p class="byline">Developed by Dylan Gorrah &amp; Liyema Masala</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-n">30</span><span class="stat-l">Questions</span></div>
+    <div class="stat"><span class="stat-n">Java</span><span class="stat-l">Language</span></div>
+    <div class="stat"><span class="stat-n">MCQ</span><span class="stat-l">Format</span></div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="controls">
+    <button class="btn-reveal" id="toggleBtn" onclick="toggleAll()">Reveal All Answers</button>
+  </div>
+  <div id="qlist"></div>
+  <div class="footer"><p>Variables &amp; Data Types · 30 Questions · Java Programming</p></div>
+</main>
+
+<script>
+const L = ['A','B','C','D'];
+
+const QS = [
+  {
+    q:"What is a variable in programming?",
+    o:["A fixed value that never changes","A container used to store data that can change","A command used to end a program","A type of programming language"],
+    a:1,
+    e:"Think of a variable like a labelled box. You put something inside it, and you can swap out the contents whenever you need to. It holds data that your program can use and change as it runs."
+  },
+  {
+    q:"Which of the following is a valid variable name?",
+    o:["1number","user name","userName","class"],
+    a:2,
+    e:"userName works because it starts with a letter, has no spaces, and isn't a reserved word. 1number fails because names can't start with a number. user name fails because spaces aren't allowed. class is a reserved keyword in Java."
+  },
+  {
+    q:"What is a constant?",
+    o:["A variable that changes frequently","A value that remains the same throughout the program","A loop structure","A command used for printing"],
+    a:1,
+    e:"A constant is a value you lock in once and never change. Think of something like the number of days in a week — it's always 7, so you'd make it a constant rather than a variable."
+  },
+  {
+    q:"Which keyword combination is used to declare a constant in Java?",
+    o:["const","static final","final only","static only"],
+    a:1,
+    e:"In Java you use static final together. final means the value can't be changed after it's set, and static means it belongs to the class rather than a specific object.",
+    c:"static final int MAX_SCORE = 100;"
+  },
+  {
+    q:"What is a String in programming?",
+    o:["A decimal number","A sequence of characters (text)","A logical value","A mathematical operator"],
+    a:1,
+    e:"A String is basically text — any combination of letters, numbers, spaces, or symbols wrapped in quotes. Your name, a sentence, a phone number written as text — all of those are Strings."
+  },
+  {
+    q:"Which of the following is a String value?",
+    o:["20","true","\"Hello World\"","3.14"],
+    a:2,
+    e:"\"Hello World\" is a String because it's text inside double quotation marks. The number 20 is an int, true is a boolean, and 3.14 is a double — none of those are Strings."
+  },
+  {
+    q:"Strings are usually enclosed in:",
+    o:["( )","{ }","\" \"","[ ]"],
+    a:2,
+    e:"Double quotation marks tell Java: this is text, not code. Everything between the opening and closing quotes becomes part of the String.",
+    c:"String msg = \"Hello!\";"
+  },
+  {
+    q:"Which data type is used to store text in Java?",
+    o:["int","String","boolean","double"],
+    a:1,
+    e:"String is the data type built for text. Notice it starts with a capital S in Java — that's because it's a class, not a primitive type like int or double."
+  },
+  {
+    q:"Which statement correctly declares a String variable in Java?",
+    o:["String name = \"John\";","int name = \"John\";","boolean name = \"John\";","double name = \"John\";"],
+    a:0,
+    e:"You need to match the right type with the right value. \"John\" is text, so String is the correct type. Using int, boolean, or double would cause a compile error.",
+    c:"String name = \"John\";"
+  },
+  {
+    q:"What does declaring a variable do?",
+    o:["Displays a variable","Reserves memory space for storing data","Stops the program","Prints output"],
+    a:1,
+    e:"When you declare a variable, you're telling the computer to set aside a little piece of memory to hold your data. It's like booking a parking spot before your car arrives."
+  },
+  {
+    q:"Which of the following is NOT a valid data type in Java?",
+    o:["int","String","banana","double"],
+    a:2,
+    e:"banana doesn't mean anything to Java — it has no idea what kind of data that is. int, String, and double are all real, recognised data types."
+  },
+  {
+    q:"Which of the following is a correct constant declaration in Java?",
+    o:["static final int MAX = 100;","int MAX = 100;","String MAX = 100;","boolean MAX = 100;"],
+    a:0,
+    e:"static final int MAX = 100; is the proper way. static final is what makes it a constant. The others are just regular variables — nothing stops them from being changed.",
+    c:"static final int MAX = 100;"
+  },
+  {
+    q:"What type of data is stored in this statement?",
+    qcode:"String city = \"Paris\";",
+    o:["A number","A boolean","Text","A decimal"],
+    a:2,
+    e:"\"Paris\" is a word — text. The String type is designed exactly for this. Even though Paris is a real place, to Java it's just a sequence of characters.",
+    c:"String city = \"Paris\";"
+  },
+  {
+    q:"Which symbol is used to end a statement in Java?",
+    o:[":",";",",","."],
+    a:1,
+    e:"The semicolon ; is like a full stop at the end of a sentence. Java needs it to know where one instruction ends and the next begins. Forget it and you'll get a compile error."
+  },
+  {
+    q:"What is the value stored in the variable below?",
+    qcode:"int age = 20;",
+    o:["age","20","int","age = 20"],
+    a:1,
+    e:"The variable is called age, and the value stored inside it is 20. int is the type, and age = 20 is the full assignment — but the actual stored value is just the number 20.",
+    c:"int age = 20;  // value stored = 20"
+  },
+  {
+    q:"Which of the following is a correct integer declaration in Java?",
+    o:["int number = 10;","String number = 10;","boolean number = 10;","double number = \"10\";"],
+    a:0,
+    e:"int is for whole numbers, so int number = 10; is correct. The others pair the wrong type with a number — Java won't accept that.",
+    c:"int number = 10;"
+  },
+  {
+    q:"What is the difference between a variable and a constant?",
+    o:["Constants change frequently","Variables cannot store values","Variables can change value but constants cannot","There is no difference"],
+    a:2,
+    e:"Variables are flexible — you can update them whenever you need to. Constants are locked after you set them. Once a constant has a value, that's it for the entire program."
+  },
+  {
+    q:"Which of the following is the best variable name for storing a student's mark?",
+    o:["x","studentMark","data1","value"],
+    a:1,
+    e:"studentMark tells you exactly what it holds the moment you read it. x, data1, and value are vague — if you or someone else reads your code later, they'd have no idea what those store."
+  },
+  {
+    q:"Which of the following is NOT a rule for naming variables in Java?",
+    o:["Variable names cannot start with numbers","Variable names can contain spaces","Variable names should be meaningful","Variable names can contain letters"],
+    a:1,
+    e:"Spaces are not allowed in variable names — Java would read myVariable Name as two separate things and get confused. All the other options are genuine rules you should follow."
+  },
+  {
+    q:"What does the following code declare?",
+    qcode:"double price = 19.99;",
+    o:["A String variable","A decimal number variable","A constant","A boolean variable"],
+    a:1,
+    e:"double is used for decimal numbers — numbers with a point in them. 19.99 is clearly a decimal, so double is the right fit here.",
+    c:"double price = 19.99;"
+  },
+  {
+    q:"What data type is \"Hello\"?",
+    o:["int","String","boolean","double"],
+    a:1,
+    e:"\"Hello\" is wrapped in double quotes, which means it's text — and text is a String. No quotes would mean something else entirely."
+  },
+  {
+    q:"Which statement declares a variable without assigning a value in Java?",
+    o:["int number;","int = number;","number int;","number = int;"],
+    a:0,
+    e:"int number; just creates the variable and reserves the memory — no value yet. The other options have the syntax backwards. In Java it's always: type then name.",
+    c:"int number;  // declared, no value yet"
+  },
+  {
+    q:"Which of the following shows String concatenation in Java?",
+    o:["\"Hello\" + \"World\"","\"Hello\" - \"World\"","\"Hello\" * \"World\"","\"Hello\" / \"World\""],
+    a:0,
+    e:"Concatenation just means joining Strings together, and the + sign does that in Java. The minus, multiply, and divide signs don't work on text — only the plus does.",
+    c:"\"Hello\" + \"World\"  →  \"HelloWorld\""
+  },
+  {
+    q:"What is stored in the following variable?",
+    qcode:"String greeting = \"Good Morning\";",
+    o:["A number","Text","A boolean","A decimal"],
+    a:1,
+    e:"\"Good Morning\" is text — a sequence of characters including letters and a space. Since it's a String, the variable holds that piece of text.",
+    c:"String greeting = \"Good Morning\";"
+  },
+  {
+    q:"Why are constants used in programs?",
+    o:["To store values that should not change","To repeat loops","To print messages","To stop the program"],
+    a:0,
+    e:"Constants are great for values that should never change, like the speed of light, a tax rate, or a maximum allowed score. Using a constant means no part of your code can accidentally change it."
+  },
+  {
+    q:"Which of the following is a good constant name in Java?",
+    o:["max","MaximumValue","MAX_VALUE","value"],
+    a:2,
+    e:"MAX_VALUE follows the Java convention for constants — all uppercase letters with underscores between words. This makes it immediately obvious to anyone reading the code that it's a constant."
+  },
+  {
+    q:"What type of data is stored in a String variable?",
+    o:["Whole numbers","Decimal numbers","Text and characters","True/False values"],
+    a:2,
+    e:"A String stores text — letters, words, sentences, or any combination of characters. Even something like \"42\" is a String if it's in quotes, because then it's treated as text, not a number."
+  },
+  {
+    q:"What does the var keyword do in Java (Java 10+)?",
+    o:["Automatically determines the variable type","Declares a constant","Creates a loop","Prints output"],
+    a:0,
+    e:"var lets Java figure out the type for you based on what you assign to it. So instead of writing int age = 20, you can write var age = 20 and Java works out it's an int.",
+    c:"var age = 20;  // Java knows this is an int"
+  },
+  {
+    q:"Which statement assigns a value to an already declared variable?",
+    o:["int age;","age = 25;","final age = 25;","String age;"],
+    a:1,
+    e:"age = 25; updates an existing variable. The others are declarations — they create a new variable. You only write the type (int, String, etc.) when you're declaring for the first time.",
+    c:"age = 25;  // assigning a new value"
+  },
+  {
+    q:"Why is it important to use meaningful variable names?",
+    o:["Programs run faster","Code becomes easier to read and understand","It reduces memory usage","It removes errors automatically"],
+    a:1,
+    e:"Good names make your code readable — for you, your teammates, and your future self. studentMark tells a story straight away. x tells you nothing. The computer doesn't care, but humans do."
+  }
+];
+
+function build() {
+  const list = document.getElementById('qlist');
+  QS.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    const qcodeHTML = q.qcode ? `<code class="q-code-inline">${q.qcode}</code>` : '';
+    const opts = q.o.map((o, j) =>
+      `<div class="option${j===q.a?' correct':''}"><span class="opt-l">${L[j]}</span><span>${o}</span></div>`
+    ).join('');
+    const codeBlock = q.c ? `<code class="ans-code">${q.c}</code>` : '';
+    card.innerHTML = `
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">Q${String(i+1).padStart(2,'0')}</span>
+        <span class="q-text">${q.q}${qcodeHTML}</span>
+        <svg class="chevron" viewBox="0 0 20 20" fill="none">
+          <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="options">${opts}</div>
+      <div class="reveal">
+        <div class="reveal-inner">
+          <span class="ans-badge">Answer ${L[q.a]}</span>
+          <div class="ans-body">
+            <div class="ans-title">${q.o[q.a]}</div>
+            <div class="ans-exp">${q.e}${codeBlock}</div>
+          </div>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function toggle(header) {
+  header.closest('.q-card').classList.toggle('open');
+  tick();
+}
+
+let allOpen = false;
+function toggleAll() {
+  allOpen = !allOpen;
+  document.querySelectorAll('.q-card').forEach(c =>
+    allOpen ? c.classList.add('open') : c.classList.remove('open'));
+  document.getElementById('toggleBtn').textContent = allOpen ? 'Hide All Answers' : 'Reveal All Answers';
+  tick();
+}
+
+function tick() {
+  const all = document.querySelectorAll('.q-card').length;
+  const open = document.querySelectorAll('.q-card.open').length;
+  document.getElementById('bar').style.width = (open/all*100)+'%';
+}
+
+function toggleDark() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  document.getElementById('themeColor').content = isDark ? '#0d1117' : '#ffffff';
+  try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+}
+
+// Restore preference
+try {
+  if (localStorage.getItem('theme') === 'dark') {
+    document.documentElement.classList.add('dark');
+    document.getElementById('themeColor').content = '#0d1117';
+  }
+} catch(e){}
+
+build();
+</script>
+</body>
+</html>
